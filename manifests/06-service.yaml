@@ -1,0 +1,21 @@
+# Práctica Experimental N° 8 - Recurso: Service (ClusterIP)
+# Proporciona una dirección IP virtual estable y un registro DNS interno vía CoreDNS
+# (backend-api-svc.yavirac-prod.svc.cluster.local), balanceando el tráfico TCP/HTTP
+# entre todas las réplicas saludables del Deployment backend-api.
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-api-svc
+  namespace: yavirac-prod
+  labels:
+    app: backend-api
+    tier: backend
+spec:
+  type: ClusterIP
+  selector:
+    app: backend-api
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080

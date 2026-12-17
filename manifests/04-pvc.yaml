@@ -1,0 +1,19 @@
+# Práctica Experimental N° 8 - Recurso: PersistentVolumeClaim (PVC)
+# Solicita almacenamiento persistente dinámico a través de una StorageClass.
+# Desacopla la petición de almacenamiento del desarrollador de la infraestructura
+# física subyacente (EBS, Persistent Disk, Azure Disk, Ceph o NFS).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-uploads-pvc
+  namespace: yavirac-prod
+  labels:
+    app: backend-api
+    component: file-storage
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: standard-ssd
+  resources:
+    requests:
+      storage: 20Gi

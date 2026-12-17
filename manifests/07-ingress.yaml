@@ -1,0 +1,40 @@
+# Práctica Experimental N° 8 - Recurso: Ingress
+# Expone rutas HTTP/HTTPS (Capa 7) hacia el exterior del clúster a través de un
+# Ingress Controller (ej. NGINX Ingress Controller), centralizando terminación TLS,
+# enrutamiento basado en host/ruta y cabeceras de seguridad.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: empresa-web-ingress
+  namespace: yavirac-prod
+  labels:
+    app.kubernetes.io/part-of: gestion-empresarial
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "25m"
+    nginx.ingress.kubernetes.io/limit-rps: "20"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - app.empresa-ejemplo.ec
+      secretName: empresa-web-tls-cert
+  rules:
+    - host: app.empresa-ejemplo.ec
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: backend-api-svc
+                port:
+                  number: 80
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend-web-svc
+                port:
+                  number: 80

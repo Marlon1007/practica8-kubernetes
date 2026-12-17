@@ -1,0 +1,88 @@
+# Práctica Experimental N° 8 - Recurso: Deployment
+# Gestiona de manera declarativa el ciclo de vida de Pods sin estado (stateless)
+# mediante un ReplicaSet subyacente, garantizando alta disponibilidad,
+# actualizaciones progresivas sin tiempo de inactividad (RollingUpdate) y self-healing.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-api
+  namespace: yavirac-prod
+  labels:
+    app: backend-api
+    tier: backend
+    version: v1.0.0
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: backend-api
+  template:
+    metadata:
+      labels:
+        app: backend-api
+        tier: backend
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: api
+          image: ghcr.io/ejemplo-org/backend-rest-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: backend-api-config
+            - secretRef:
+                name: backend-api-secrets
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: uploads-volume
+              mountPath: /var/app/uploads
+            - name: tmp-volume
+              mountPath: /tmp
+      volumes:
+        - name: uploads-volume
+          persistentVolumeClaim:
+            claimName: app-uploads-pvc
+        - name: tmp-volume
+          emptyDir: {}

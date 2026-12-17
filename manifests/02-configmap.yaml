@@ -1,0 +1,21 @@
+# Práctica Experimental N° 8 - Recurso: ConfigMap
+# Desacopla la configuración no sensible de la imagen de contenedor,
+# permitiendo reutilizar el mismo artefacto en desarrollo, pruebas y producción.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-api-config
+  namespace: yavirac-prod
+  labels:
+    app: backend-api
+    tier: backend
+data:
+  APP_ENV: "production"
+  LOG_LEVEL: "info"
+  SERVER_PORT: "8080"
+  DB_HOST: "postgres-0.postgres-headless.yavirac-prod.svc.cluster.local"
+  DB_PORT: "5432"
+  DB_NAME: "empresa_db"
+  STORAGE_ENDPOINT: "http://minio-service.yavirac-prod.svc.cluster.local:9000"
+  STORAGE_BUCKET: "documentos-empresariales"
+  CORS_ALLOWED_ORIGINS: "https://app.empresa-ejemplo.ec"

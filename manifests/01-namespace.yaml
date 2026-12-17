@@ -1,0 +1,13 @@
+# Práctica Experimental N° 8 - Recurso: Namespace
+# Aísla lógicamente todos los objetos del entorno de producción de la aplicación,
+# permitiendo aplicar políticas de cuotas (ResourceQuota), RBAC y NetworkPolicies
+# de forma independiente al resto del clúster.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: yavirac-prod
+  labels:
+    app.kubernetes.io/part-of: gestion-empresarial
+    environment: production
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
